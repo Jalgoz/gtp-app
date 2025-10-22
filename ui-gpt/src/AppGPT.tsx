@@ -1,3 +1,6 @@
+import { RouterProvider } from 'react-router-dom';
+import { router } from './presentation/router/router';
+
 export const AppGPT = () => {
-  return <h1>React GPT</h1>;
+  return <RouterProvider router={router} />;
 };

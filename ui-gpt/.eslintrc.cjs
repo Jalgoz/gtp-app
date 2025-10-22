@@ -14,5 +14,7 @@ module.exports = {
       'warn',
       { allowConstantExport: true },
     ],
+    // Enforce single quotes (compatible with Prettier singleQuote)
+    quotes: ['error', 'single', { avoidEscape: true }],
   },
 }
