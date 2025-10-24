@@ -7,10 +7,9 @@ export const orthographyCheckUseCase = async (
   openai: OpenAI,
   options: Options,
 ) => {
-  const client = new OpenAI();
   const { prompt } = options;
 
-  const completation = await client.chat.completions.create({
+  const completation = await openai.chat.completions.create({
     model: 'gpt-5-nano',
     // max_completion_tokens: 200,
     temperature: 1,
@@ -18,11 +17,26 @@ export const orthographyCheckUseCase = async (
       {
         role: 'system',
         content: `
-          Eres un corrector ortográfico y gramatical. Corrige los errores en el texto proporcionado y
-          devuelve solo el texto corregido con un breve explicación de los errores, se amable y conciso.
+          Eres un corrector ortográfico y gramatical. Corrige los errores en el texto proporcionado
+          se amable y conciso. La corrección debe ser en español o ingles dependiendo del texto ingresado.
+          Además no debes buscar una corrección perfecta, o siempre tratar de buscar errores, si el texto está bien redactado déjalo así.
 
-          Debes de responder en formato JSON.
-          Si no hay errores, debes de retornar un mensaje de felicitaciones.
+          Debes de responder en formato MARKDOWN. en el siguiente formato:
+          # 🧾 RESULTADO DE LA CORRECCIÓN
+
+          ## 🟩 Score
+          \`number\` (un puntaje del 0 al 100 que indique la calidad del texto)
+
+          ## 💬 Message
+          texto breve dando buenos ánimos y el texto corregido (con comas y puntuación necesarias).
+          Si todo está bien, incluye felicitaciones.
+
+          ## ❌ Errores encontrados
+          | Error | Explicación |
+          |--------|-------------|
+          | palabra o frase | breve explicación si amerita; si no, solo la palabra corregida |
+
+          Si no hay errores, no se necesita incluir esta sección de errores.
         `,
       },
       {

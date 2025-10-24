@@ -1,23 +1,41 @@
 import { useState } from 'react';
-import { GptMessage, MyMessage, TextMessageBox, TypingLoader } from '../../components';
+import {
+  GptMessage,
+  GptOrthographyMessage,
+  MyMessage,
+  TextMessageBox,
+  TypingLoader,
+} from '../../components';
+import { orthographyUseCase } from '../../../core/use-cases';
 
 interface Message {
   id?: string;
   text: string;
   isGpt: boolean;
+  gptResponse?: string;
 }
 
 export const OrthographyPage = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [messages, setMessages] = useState<Message[]>([]);
 
-  const handlePost = async (message: string) => {
+  const handlePost = async (inputUserText: string) => {
     setIsLoading(true);
-    setMessages((prevMessages) => [...prevMessages, { text: message, isGpt: false }]);
+    setMessages((prevMessages) => [...prevMessages, { text: inputUserText, isGpt: false }]);
     // TODO: UseCase
-    setIsLoading(false);
+    const { ok, data } = await orthographyUseCase(inputUserText);
+    if (!ok) {
+      setMessages((prevMessages) => [...prevMessages, { text: data as string, isGpt: true }]);
+      setIsLoading(false);
+      return;
+    }
 
-    // TODO: Agregar el mensaje de isGPT en true
+    setMessages((prevMessages) => [
+      ...prevMessages,
+      { text: inputUserText, gptResponse: data as string, isGpt: true },
+    ]);
+
+    setIsLoading(false);
   };
 
   return (
@@ -29,7 +47,7 @@ export const OrthographyPage = () => {
 
           {messages.map((msg, index) =>
             msg.isGpt ? (
-              <GptMessage key={index} text="Esto es de OpenIA" />
+              <GptOrthographyMessage key={index} response={msg.gptResponse as string} />
             ) : (
               <MyMessage key={index} text={msg.text} />
             )
