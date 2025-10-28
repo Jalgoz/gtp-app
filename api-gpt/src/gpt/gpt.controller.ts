@@ -1,7 +1,8 @@
 import { Body, Controller, HttpStatus, Post, Res } from '@nestjs/common';
 import { GptService } from './gpt.service';
-import { OrthographyDto, ProsConsDiscussantDto } from './dtos';
+import { OrthographyDto, ProsConsDiscussantDto, TranslateDto } from './dtos';
 import type { Response } from 'express';
+import { TextToAudioDto } from './dtos/text-to-audio.dto';
 
 @Controller('gpt')
 export class GptController {
@@ -36,5 +37,15 @@ export class GptController {
     }
 
     res.end();
+  }
+
+  @Post('translate')
+  translate(@Body() body: TranslateDto) {
+    return this.gptService.translate(body);
+  }
+
+  @Post('text-to-audio')
+  textToAudio(@Body() body: TextToAudioDto) {
+    return this.gptService.textToAudio(body);
   }
 }

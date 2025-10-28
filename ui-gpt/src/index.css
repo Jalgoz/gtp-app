@@ -1,10 +1,10 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 html,
 body {
   background-color: #000000;
   color: white;
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
 }
 
 h1 {
@@ -16,11 +16,11 @@ p {
 }
 
 ul {
-  @apply list-disc list-inside;
+  @apply list-disc list-inside mb-4;
 }
 
 strong {
-  @apply font-bold text-indigo-400;
+  @apply font-bold text-indigo-400 text-xl block;
 }
 
 em {

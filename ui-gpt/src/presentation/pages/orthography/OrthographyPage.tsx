@@ -1,18 +1,11 @@
 import { useState } from 'react';
-import {
-  GptMessage,
-  GptOrthographyMessage,
-  MyMessage,
-  TextMessageBox,
-  TypingLoader,
-} from '../../components';
+import { GptMessage, MyMessage, TextMessageBox, TypingLoader } from '../../components';
 import { orthographyUseCase } from '../../../core/use-cases';
 
 interface Message {
   id?: string;
   text: string;
   isGpt: boolean;
-  gptResponse?: string;
 }
 
 export const OrthographyPage = () => {
@@ -30,11 +23,7 @@ export const OrthographyPage = () => {
       return;
     }
 
-    setMessages((prevMessages) => [
-      ...prevMessages,
-      { text: inputUserText, gptResponse: data as string, isGpt: true },
-    ]);
-
+    setMessages((prevMessages) => [...prevMessages, { text: data as string, isGpt: true }]);
     setIsLoading(false);
   };
 
@@ -47,7 +36,7 @@ export const OrthographyPage = () => {
 
           {messages.map((msg, index) =>
             msg.isGpt ? (
-              <GptOrthographyMessage key={index} response={msg.gptResponse as string} />
+              <GptMessage key={index} text={msg.text} />
             ) : (
               <MyMessage key={index} text={msg.text} />
             )

@@ -5,6 +5,7 @@ interface Props {
   placeholder?: string;
   disabledCorrections?: boolean;
   options: Option[];
+  buttonDisabled?: boolean;
 }
 
 interface Option {
@@ -12,10 +13,13 @@ interface Option {
   text: string;
 }
 
+const NO_OPTION_SELECTED = '';
+
 export const TextMessageBoxSelect = ({
   onSendMessage,
   placeholder,
   disabledCorrections = false,
+  buttonDisabled = false,
   options,
 }: Props) => {
   const [message, setMessage] = useState<string>('');
@@ -25,6 +29,7 @@ export const TextMessageBoxSelect = ({
     event.preventDefault();
 
     if (message.trim().length === 0) return;
+    if (selectedOption === NO_OPTION_SELECTED || selectedOption.trim() === '') return;
 
     onSendMessage(message.trim(), selectedOption);
     setMessage('');
@@ -56,7 +61,7 @@ export const TextMessageBoxSelect = ({
             value={selectedOption}
             onChange={(e) => setSelectedOption(e.target.value)}
           >
-            <option value="" disabled>
+            <option value={NO_OPTION_SELECTED} disabled>
               Seleccione una opción
             </option>
             {options.map(({ id, text }) => (
@@ -69,7 +74,7 @@ export const TextMessageBoxSelect = ({
       </div>
 
       <div className="ml-4">
-        <button className="btn-primary">
+        <button className="btn-primary" disabled={message.trim().length === 0 || buttonDisabled}>
           <span className="mr-2">Enviar</span>
           <i className="fa-regular fa-paper-plane"></i>
         </button>
