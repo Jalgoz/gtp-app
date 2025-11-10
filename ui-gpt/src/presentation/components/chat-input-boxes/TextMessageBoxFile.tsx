@@ -1,7 +1,7 @@
 import { FormEvent, useRef, useState } from 'react';
 
 interface Props {
-  onSendMessage: (message: string) => void;
+  onSendMessage: (message: string | null, file: File) => void;
   placeholder?: string;
   disabledCorrections?: boolean;
   accept?: string;
@@ -13,17 +13,18 @@ export const TextMessageBoxFile = ({
   disabledCorrections = false,
   accept,
 }: Props) => {
-  const [message, setMessage] = useState<string>('');
+  const [message, setMessage] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>();
   const inputFileRef = useRef<HTMLInputElement>(null);
 
   const handleSendMessage = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (message.trim().length === 0) return;
+    if (!selectedFile) return;
 
-    onSendMessage(message.trim());
+    onSendMessage(message && message.trim(), selectedFile);
     setMessage('');
+    setSelectedFile(null);
   };
 
   return (
@@ -60,7 +61,7 @@ export const TextMessageBoxFile = ({
             autoComplete={disabledCorrections ? 'on' : 'off'}
             autoCorrect={disabledCorrections ? 'on' : 'off'}
             spellCheck={disabledCorrections}
-            value={message}
+            value={message ?? ''}
             onChange={(e) => setMessage(e.target.value)}
           />
         </div>

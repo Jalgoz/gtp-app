@@ -1,8 +1,28 @@
-import { Body, Controller, HttpStatus, Post, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  FileTypeValidator,
+  Get,
+  HttpStatus,
+  MaxFileSizeValidator,
+  Param,
+  ParseFilePipe,
+  Post,
+  Res,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
 import { GptService } from './gpt.service';
-import { OrthographyDto, ProsConsDiscussantDto, TranslateDto } from './dtos';
+import {
+  AudioToTextDto,
+  OrthographyDto,
+  ProsConsDiscussantDto,
+  TranslateDto,
+} from './dtos';
 import type { Response } from 'express';
 import { TextToAudioDto } from './dtos/text-to-audio.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
 
 @Controller('gpt')
 export class GptController {
@@ -45,7 +65,58 @@ export class GptController {
   }
 
   @Post('text-to-audio')
-  textToAudio(@Body() body: TextToAudioDto) {
-    return this.gptService.textToAudio(body);
+  async textToAudio(@Body() body: TextToAudioDto, @Res() res: Response) {
+    const filePath = await this.gptService.textToAudio(body);
+
+    res.setHeader('Content-Type', 'audio/mp3');
+    res.status(HttpStatus.OK);
+    res.sendFile(filePath);
+  }
+
+  @Get('text-to-audio/:fileId')
+  textToAudioGetter(@Res() res: Response, @Param('fileId') fielId: string) {
+    const filePath = this.gptService.textToAudioGetter(fielId);
+
+    res.setHeader('Content-Type', 'audio/mp3');
+    res.status(HttpStatus.OK);
+    res.sendFile(filePath);
+  }
+
+  @Post('audio-to-text')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: './generated/uploads',
+        filename: (
+          req: Express.Request,
+          file: Express.Multer.File,
+          callback: (error: Error | null, filename: string) => void,
+        ) => {
+          const fileExtension = file.originalname.split('.').pop();
+          const fileName = `${Date.now()}.${fileExtension}`;
+          callback(null, fileName);
+        },
+      }),
+    }),
+  )
+  audioToText(
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [
+          new MaxFileSizeValidator({
+            maxSize: 1000 * 1024 * 5,
+            message: 'file is bigger than 5mb',
+          }),
+          new FileTypeValidator({
+            fileType: new RegExp('^audio/.+$', 'i'),
+            skipMagicNumbersValidation: true,
+          }),
+        ],
+      }),
+    )
+    file: Express.Multer.File,
+    @Body() audioToTextDto: AudioToTextDto,
+  ) {
+    return this.gptService.audioToText(file, audioToTextDto);
   }
 }

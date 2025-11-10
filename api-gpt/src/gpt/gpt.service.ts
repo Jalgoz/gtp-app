@@ -1,12 +1,20 @@
-import { Injectable } from '@nestjs/common';
+import * as path from 'path';
+import * as fs from 'fs';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import {
+  audioToTextUseCase,
   orthographyCheckUseCase,
   proConsDiscussantStreamUseCase,
   proConsDiscussantUseCase,
   textToAudioUseCase,
   translateUseCase,
 } from './use-cases';
-import { OrthographyDto, ProsConsDiscussantDto, TranslateDto } from './dtos';
+import {
+  AudioToTextDto,
+  OrthographyDto,
+  ProsConsDiscussantDto,
+  TranslateDto,
+} from './dtos';
 import OpenAI from 'openai';
 import { TextToAudioDto } from './dtos/text-to-audio.dto';
 
@@ -52,6 +60,30 @@ export class GptService {
       openai: this.openia,
       prompt,
       voice: lowerCaseVoice,
+    });
+  }
+
+  textToAudioGetter(fileId: string) {
+    const filePath = path.resolve(
+      __dirname,
+      '../../generated/audios/',
+      `${fileId}.mp3`,
+    );
+
+    const wasFound = fs.existsSync(filePath);
+
+    if (!wasFound) throw new NotFoundException('Audio file not found');
+
+    return filePath;
+  }
+
+  async audioToText(
+    audioFile: Express.Multer.File,
+    audioToTextDto: AudioToTextDto,
+  ) {
+    return await audioToTextUseCase(this.openia, {
+      audioFile,
+      prompt: audioToTextDto.prompt,
     });
   }
 }
