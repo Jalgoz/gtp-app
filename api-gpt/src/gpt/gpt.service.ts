@@ -3,6 +3,8 @@ import * as fs from 'fs';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   audioToTextUseCase,
+  imageGenerationUseCase,
+  imageVariationUseCase,
   orthographyCheckUseCase,
   proConsDiscussantStreamUseCase,
   proConsDiscussantUseCase,
@@ -11,6 +13,8 @@ import {
 } from './use-cases';
 import {
   AudioToTextDto,
+  ImageGenerationDto,
+  ImageVariationDto,
   OrthographyDto,
   ProsConsDiscussantDto,
   TranslateDto,
@@ -85,5 +89,27 @@ export class GptService {
       audioFile,
       prompt: audioToTextDto.prompt,
     });
+  }
+
+  async imageGeneration(imageGenerationDto: ImageGenerationDto) {
+    return await imageGenerationUseCase(this.openia, { ...imageGenerationDto });
+  }
+
+  imageGeneratedGetter(fileId: string) {
+    const filePath = path.resolve(
+      __dirname,
+      '../../generated/images/',
+      `${fileId}`,
+    );
+
+    const wasFound = fs.existsSync(filePath);
+
+    if (!wasFound) throw new NotFoundException('Image file not found');
+
+    return filePath;
+  }
+
+  async imageVariation({ baseImage }: ImageVariationDto) {
+    return await imageVariationUseCase(this.openia, { baseImage });
   }
 }
